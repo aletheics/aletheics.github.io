@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoteList from '../components/NoteList.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { pathFor } from '../i18n/routes';
+import { sortNotes } from '../lib/notes';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  zh: {
+    description: 'aletheic 的个人网站。构建帮助人思考和写代码的工具，记录做东西时的判断。',
+    title: 'Aletheic',
+    h1: ['把正在做的东西，', '一件件显出来。'],
+    lede: '我是 aletheic，一名独立开发者。我在构建帮助人思考和写代码的工具，也在记录它们背后的判断。',
+    now: '现在在做 OpenContinue 与 Zeno。',
+    ctaProjects: '看项目',
+    ctaNotes: '读笔记',
+    work: '精选项目',
+    notes: '最近笔记',
+    allProjects: '全部项目',
+    allNotes: '全部笔记',
+  },
+  en: {
+    description:
+      'The personal site of aletheic. Building tools for thinking and coding, and writing about the decisions behind them.',
+    title: 'Aletheic',
+    h1: ['On making', 'things visible.'],
+    lede: "I'm aletheic, an independent developer. I build tools for thinking and coding, and write about the decisions behind them.",
+    now: 'Currently building OpenContinue and Zeno.',
+    ctaProjects: 'View projects',
+    ctaNotes: 'Read notes',
+    work: 'Selected work',
+    notes: 'Recent notes',
+    allProjects: 'All projects',
+    allNotes: 'All notes',
+  },
+} as const;
+
+const c = copy[lang];
+const notes = sortNotes(await getCollection('notes', ({ data }) => data.lang === lang)).slice(0, 2);
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} path="">
+  <section class="wrap hero">
+    <p class="kicker">Main quest: coding</p>
+    <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
+    <p class="hero-lede">{c.lede}</p>
+    <p class="hero-now">{c.now}</p>
+    <div class="hero-actions">
+      <a class="link-arrow" href={pathFor(lang, 'projects')}>
+        {c.ctaProjects} <span aria-hidden="true">→</span>
+      </a>
+      <a class="link-arrow" href={pathFor(lang, 'notes')}>
+        {c.ctaNotes} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2 class="section-label">{c.work}</h2>
+      <a class="section-more" href={pathFor(lang, 'projects')}>
+        {c.allProjects} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <ProjectList lang={lang} />
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2 class="section-label">{c.notes}</h2>
+      <a class="section-more" href={pathFor(lang, 'notes')}>
+        {c.allNotes} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <NoteList notes={notes} lang={lang} />
+  </section>
+</BaseLayout>

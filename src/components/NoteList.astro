@@ -1,0 +1,26 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { notePath } from '../i18n/routes';
+import { formatDate, noteSlug } from '../lib/notes';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  notes: CollectionEntry<'notes'>[];
+  lang: Lang;
+}
+
+const { notes, lang } = Astro.props;
+---
+
+<div class="entry-list">
+  {notes.map((note) => (
+    <a class="entry entry--note" href={notePath(lang, noteSlug(note.id))}>
+      <span class="entry-index">{formatDate(note.data.date)}</span>
+      <span class="entry-main">
+        <span class="entry-title">{note.data.title}</span>
+        <span class="entry-desc">{note.data.description}</span>
+      </span>
+      <span class="entry-arrow" aria-hidden="true">→</span>
+    </a>
+  ))}
+</div>

@@ -1,0 +1,54 @@
+---
+import { pathFor } from '../i18n/routes';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  path: string;
+  altHref: string;
+}
+
+const { lang, path, altHref } = Astro.props;
+
+const navItems = [
+  { label: t(lang, 'nav_projects'), href: pathFor(lang, 'projects'), match: 'projects' },
+  { label: t(lang, 'nav_writing'), href: pathFor(lang, 'notes'), match: 'notes' },
+  { label: t(lang, 'nav_about'), href: pathFor(lang, 'about'), match: 'about' },
+];
+
+const isActive = (match: string) => path === match || path.startsWith(`${match}/`);
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="wordmark" href={pathFor(lang)}>
+      Aletheic<span class="wordmark-dot">.</span>
+    </a>
+    <nav class="site-nav" aria-label={t(lang, 'nav_label')}>
+      {navItems.map((item) => (
+        <a href={item.href} aria-current={isActive(item.match) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+    <div class="header-controls">
+      <a
+        class="lang-switch"
+        href={altHref}
+        hreflang={lang === 'zh' ? 'en' : 'zh-CN'}
+        lang={lang === 'zh' ? 'en' : 'zh-CN'}
+      >
+        {t(lang, 'lang_switch_short')}
+      </a>
+      <button
+        class="theme-toggle"
+        type="button"
+        data-theme-toggle
+        data-label={t(lang, 'theme_toggle')}
+        aria-label={t(lang, 'theme_toggle')}
+      >
+        ◐
+      </button>
+    </div>
+  </div>
+</header>

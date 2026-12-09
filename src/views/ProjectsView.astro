@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  zh: {
+    title: '项目',
+    description: 'aletheic 正在构建的开源工具。',
+    kicker: 'Work',
+    h1: '在造的东西',
+    lede: '一些还在打磨的工具，都在 GitHub 上开源。',
+  },
+  en: {
+    title: 'Projects',
+    description: 'Open-source tools aletheic is building.',
+    kicker: 'Work',
+    h1: "Things I'm building",
+    lede: 'Tools in progress, all open source on GitHub.',
+  },
+} as const;
+
+const c = copy[lang];
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} path="projects">
+  <section class="wrap page-head">
+    <p class="kicker">{c.kicker}</p>
+    <h1>{c.h1}</h1>
+    <p class="page-lede">{c.lede}</p>
+  </section>
+  <section class="wrap section">
+    <ProjectList lang={lang} detailed />
+  </section>
+</BaseLayout>

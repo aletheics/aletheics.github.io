@@ -1,0 +1,38 @@
+# aletheic.github.io
+
+aletheic 的个人网站源码。中文为主，提供英文版本。使用 Astro 构建，部署在 GitHub Pages。
+
+线上地址：https://aletheics.github.io
+
+## 技术栈
+
+- Astro 5，静态输出
+- 内容集合 + Markdown
+- 手写 CSS，无 UI 框架
+- GitHub Actions 自动构建和部署
+
+## 本地开发
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # 输出到 dist/
+npm run preview  # 预览构建结果
+```
+
+## 内容维护
+
+- 写笔记：在 `src/content/notes/zh/` 和 `src/content/notes/en/` 各放一个同名 Markdown 文件。frontmatter 需要 `title`、`description`、`date`、`tags`、`lang`；两种语言之间用 `translation` 互链，填对方文件名（不含扩展名）。
+- 项目条目：`src/data/projects.ts`，中英文描述都在里面。
+- 页面文案：`src/views/` 下每个页面顶部的 `copy` 对象。
+- 导航等零散文案：`src/i18n/ui.ts`。
+
+仓库里附带了两篇示例笔记，发布前可以改写或删除。
+
+## 部署
+
+推送到 `main` 分支后，GitHub Actions 会自动构建并发布。仓库的 Settings → Pages 中，Source 需要选择 **GitHub Actions**。
+
+## 自定义域名
+
+以后想换域名，在仓库 Settings → Pages 里绑定，并把 `astro.config.mjs` 里的 `site` 改成新域名。

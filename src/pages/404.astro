@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  lang="zh"
+  title="页面未找到"
+  description="这一页不存在。"
+  path=""
+  altHref="/en/"
+>
+  <section class="wrap page-head not-found">
+    <p class="kicker">404</p>
+    <h1>这一页没有被显现。</h1>
+    <p class="page-lede">它可能被移动或删除。This page was not unconcealed.</p>
+    <div class="hero-actions">
+      <a class="link-arrow" href="/">回到首页 <span aria-hidden="true">→</span></a>
+      <a class="link-arrow" href="/en/">English home <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</BaseLayout>

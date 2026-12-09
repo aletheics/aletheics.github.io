@@ -1,0 +1,31 @@
+---
+import { projects } from '../data/projects';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  limit?: number;
+  detailed?: boolean;
+}
+
+const { lang, limit, detailed = false } = Astro.props;
+const list = projects.slice(0, limit ?? projects.length);
+---
+
+<div class="entry-list">
+  {list.map((project, index) => (
+    <a class="entry entry--project" href={project.url} target="_blank" rel="noreferrer">
+      <span class="entry-index">{String(index + 1).padStart(2, '0')}</span>
+      <span class="entry-main">
+        <span class="entry-title">{project.name}</span>
+        {detailed ? (
+          <span class="entry-desc">{project.note[lang]}</span>
+        ) : (
+          <span class="entry-desc">{project.tagline[lang]}</span>
+        )}
+        <span class="entry-meta">{project.stack.join(' · ')} · {project.license}</span>
+      </span>
+      <span class="entry-arrow" aria-hidden="true">↗</span>
+    </a>
+  ))}
+</div>

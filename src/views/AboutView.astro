@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  zh: {
+    title: '关于',
+    description: '关于 aletheic，一名构建思考与编码工具的独立开发者。',
+    kicker: 'Main quest: coding',
+    h1: '关于',
+    lede: '名字取自 aletheia，希腊语里的「去蔽」，让事物以本来的样子显现。',
+    p1: '我是 aletheic，一名独立开发者。多数时候在写 TypeScript，构建帮助人思考和写代码的工具。',
+    p2: '好的工具让思考变轻，让流程退到后面。做东西的时候，我会把判断留下来，写成笔记。这些判断不一定对，但至少诚实。',
+    nowTitle: '现在',
+    now: '构建 OpenContinue，打磨 Zeno，学习怎样让 agent 更可靠。',
+    elsewhereTitle: '在别处',
+    elsewhere: 'GitHub 和 RSS 是最容易找到我的地方。',
+  },
+  en: {
+    title: 'About',
+    description: 'About aletheic, an independent developer building tools for thinking and coding.',
+    kicker: 'Main quest: coding',
+    h1: 'About',
+    lede: 'The name comes from aletheia, the Greek word for unconcealment, letting things show themselves as they are.',
+    p1: "I'm aletheic, an independent developer. Most days I write TypeScript, building tools for thinking and coding.",
+    p2: 'Good tools make thinking lighter and let process fall into the background. When I build, I keep the judgment behind the work in notes. They may not always be right, but they are honest.',
+    nowTitle: 'Now',
+    now: 'Building OpenContinue, refining Zeno, and learning how to make agents more reliable.',
+    elsewhereTitle: 'Elsewhere',
+    elsewhere: 'GitHub and RSS are the easiest ways to find me.',
+  },
+} as const;
+
+const c = copy[lang];
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} path="about">
+  <section class="wrap page-head">
+    <p class="kicker">{c.kicker}</p>
+    <h1>{c.h1}</h1>
+    <p class="page-lede">{c.lede}</p>
+  </section>
+  <section class="wrap section">
+    <div class="prose">
+      <p>{c.p1}</p>
+      <p>{c.p2}</p>
+      <h2>{c.nowTitle}</h2>
+      <p>{c.now}</p>
+      <h2>{c.elsewhereTitle}</h2>
+      <p>{c.elsewhere}</p>
+      <ul class="plain-links">
+        <li>
+          <a href="https://github.com/aletheics" target="_blank" rel="noreferrer">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a href={lang === 'zh' ? '/rss.xml' : '/en/rss.xml'}>
+            RSS <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

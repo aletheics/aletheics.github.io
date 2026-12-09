@@ -1,0 +1,21 @@
+---
+import { t, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>© {year} Aletheic</p>
+    <div class="footer-links">
+      <a href="https://github.com/aletheics" target="_blank" rel="noreferrer">GitHub</a>
+      <a href={lang === 'zh' ? '/rss.xml' : '/en/rss.xml'}>RSS</a>
+      <span class="footer-note">{t(lang, 'footer_built')}</span>
+    </div>
+  </div>
+</footer>

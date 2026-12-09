@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aletheics.github.io/sitemap-index.xml

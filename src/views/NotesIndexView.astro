@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoteList from '../components/NoteList.astro';
+import { sortNotes } from '../lib/notes';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  zh: {
+    title: '笔记',
+    description: 'aletheic 的笔记，记录做东西时的判断和还没想清楚的问题。',
+    kicker: 'Writing',
+    h1: '笔记',
+    lede: '记录做东西时的判断，以及还没想清楚的问题。',
+    empty: '还没有文章。',
+  },
+  en: {
+    title: 'Writing',
+    description: 'Notes by aletheic on building tools and the decisions behind them.',
+    kicker: 'Writing',
+    h1: 'Writing',
+    lede: 'Notes on decisions made while building, and questions still open.',
+    empty: 'No notes yet.',
+  },
+} as const;
+
+const c = copy[lang];
+const notes = sortNotes(await getCollection('notes', ({ data }) => data.lang === lang));
+---
+
+<BaseLayout lang={lang} title={c.title} description={c.description} path="notes">
+  <section class="wrap page-head">
+    <p class="kicker">{c.kicker}</p>
+    <h1>{c.h1}</h1>
+    <p class="page-lede">{c.lede}</p>
+  </section>
+  <section class="wrap section">
+    {notes.length > 0 ? <NoteList notes={notes} lang={lang} /> : <p class="empty">{c.empty}</p>}
+  </section>
+</BaseLayout>
