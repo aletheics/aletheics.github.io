@@ -11,3 +11,14 @@ export const formatDate = (date: Date) => {
 
 export const sortNotes = (notes: CollectionEntry<'notes'>[]) =>
   [...notes].sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+
+export const plainText = (markdown: string) =>
+  markdown
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/`[^`]*`/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/[*_>~]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();

@@ -32,6 +32,14 @@ const isActive = (match: string) => path === match || path.startsWith(`${match}/
       ))}
     </nav>
     <div class="header-controls">
+      <button class="header-search" type="button" data-search-open aria-label={t(lang, 'search_open')}>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <span class="header-search-label">{t(lang, 'search')}</span>
+        <kbd class="header-search-kbd">⌘K</kbd>
+      </button>
       <a
         class="lang-switch"
         href={altHref}

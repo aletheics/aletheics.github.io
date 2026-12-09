@@ -5,7 +5,7 @@ import NoteList from '../components/NoteList.astro';
 import ProjectList from '../components/ProjectList.astro';
 import { pathFor } from '../i18n/routes';
 import { sortNotes } from '../lib/notes';
-import type { Lang } from '../i18n/ui';
+import { t, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -52,6 +52,14 @@ const notes = sortNotes(await getCollection('notes', ({ data }) => data.lang ===
     <p class="kicker">Main quest: coding</p>
     <h1>{c.h1[0]}<br />{c.h1[1]}</h1>
     <p class="hero-lede">{c.lede}</p>
+    <button class="hero-search" type="button" data-search-open aria-label={t(lang, 'search_open')}>
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5" />
+        <path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      <span>{t(lang, 'search_placeholder')}</span>
+      <kbd>⌘K</kbd>
+    </button>
     <p class="hero-now">{c.now}</p>
     <div class="hero-actions">
       <a class="link-arrow" href={pathFor(lang, 'projects')}>

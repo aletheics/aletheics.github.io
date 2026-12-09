@@ -1,9 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import NoteList from '../components/NoteList.astro';
-import { sortNotes } from '../lib/notes';
-import type { Lang } from '../i18n/ui';
+import { notePath, pathFor } from '../i18n/routes';
+import { sortNotes, formatDate, noteSlug, plainText } from '../lib/notes';
+import { t, type Lang } from '../i18n/ui';
+import '../styles/notes.css';
 
 interface Props {
   lang: Lang;
@@ -15,32 +16,255 @@ const copy = {
   zh: {
     title: '笔记',
     description: 'aletheic 的笔记，记录做东西时的判断和还没想清楚的问题。',
-    kicker: 'Writing',
-    h1: '笔记',
     lede: '记录做东西时的判断，以及还没想清楚的问题。',
-    empty: '还没有文章。',
   },
   en: {
     title: 'Writing',
     description: 'Notes by aletheic on building tools and the decisions behind them.',
-    kicker: 'Writing',
-    h1: 'Writing',
     lede: 'Notes on decisions made while building, and questions still open.',
-    empty: 'No notes yet.',
   },
 } as const;
 
 const c = copy[lang];
 const notes = sortNotes(await getCollection('notes', ({ data }) => data.lang === lang));
+const total = notes.length;
+const rssHref = lang === 'zh' ? '/rss.xml' : '/en/rss.xml';
+
+const tagCounts = new Map<string, number>();
+notes.forEach((note) => {
+  note.data.tags.forEach((tag) => {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  });
+});
+const tags = [...tagCounts.entries()].sort(
+  (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+);
 ---
 
 <BaseLayout lang={lang} title={c.title} description={c.description} path="notes">
-  <section class="wrap page-head">
-    <p class="kicker">{c.kicker}</p>
-    <h1>{c.h1}</h1>
-    <p class="page-lede">{c.lede}</p>
+  <section class="wrap notes-page">
+    <aside class="notes-rail">
+      <a class="rail-switcher" href={pathFor(lang, 'notes')}>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M5 3.5h7.5L16 7v9.5H5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M12.5 3.5V7H16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+        </svg>
+        <span>{t(lang, 'notes_label')}</span>
+        <span class="rail-switcher-count">{total}</span>
+      </a>
+
+      <div class="rail-block">
+        <p class="rail-label">{t(lang, 'notes_categories')}</p>
+        <button class="rail-filter is-active" type="button" data-tag="all" aria-pressed="true">
+          {t(lang, 'notes_all')} <span>{total}</span>
+        </button>
+        {tags.map(([tag, count]) => (
+          <button class="rail-filter" type="button" data-tag={tag} aria-pressed="false">
+            {tag} <span>{count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="rail-card">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="5" cy="15" r="1.6" fill="currentColor" />
+          <path d="M4 10.5a5.5 5.5 0 0 1 5.5 5.5M4 6a10 10 0 0 1 10 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+        <h2>{t(lang, 'notes_subscribe_title')}</h2>
+        <p>{t(lang, 'notes_subscribe_text')}</p>
+        <a class="btn" href={rssHref}>{t(lang, 'notes_subscribe_cta')}</a>
+      </div>
+    </aside>
+
+    <div class="notes-main">
+      <header class="notes-head">
+        <h1>{c.title}</h1>
+        <p class="notes-lede">{c.lede}</p>
+      </header>
+
+      <div class="notes-toolbar">
+        <form class="notes-search" id="notes-search-form" role="search">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <label class="sr-only" for="notes-search">{t(lang, 'notes_search_placeholder')}</label>
+          <input
+            id="notes-search"
+            type="search"
+            placeholder={t(lang, 'notes_search_placeholder')}
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <kbd>/</kbd>
+        </form>
+        <p
+          class="notes-count"
+          id="notes-count"
+          data-all={t(lang, 'notes_count')}
+          data-filtered={t(lang, 'notes_count_filtered')}
+        >
+          {t(lang, 'notes_count').replace('{n}', String(total))}
+        </p>
+      </div>
+
+      <div class="notes-mobile-filters" aria-label={t(lang, 'notes_categories')}>
+        <button class="rail-filter is-active" type="button" data-tag="all" aria-pressed="true">
+          {t(lang, 'notes_all')} <span>{total}</span>
+        </button>
+        {tags.map(([tag, count]) => (
+          <button class="rail-filter" type="button" data-tag={tag} aria-pressed="false">
+            {tag} <span>{count}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="notes-grid" id="notes-grid">
+        {notes.map((note, index) => {
+          const searchText = [
+            note.data.title,
+            note.data.description,
+            note.data.tags.join(' '),
+            plainText(note.body ?? ''),
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <a
+              class="note-card"
+              href={notePath(lang, noteSlug(note.id))}
+              data-search={searchText}
+              data-tags={note.data.tags.join('|')}
+            >
+              <div class={`note-cover note-cover--${index % 3}`} aria-hidden="true">
+                <span class="note-cover-number">{String(index + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="note-card-body">
+                <div class="note-card-meta">
+                  <span class="note-kind">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="M5 3.5h7.5L16 7v9.5H5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                      <path d="M12.5 3.5V7H16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+                    </svg>
+                    {t(lang, 'notes_label')}
+                  </span>
+                  <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
+                </div>
+                <h2>{note.data.title}</h2>
+                <p>{note.data.description}</p>
+                <div class="note-card-tags">
+                  {note.data.tags.map((tag) => <span class="note-tag">{tag}</span>)}
+                </div>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+
+      <p class="notes-empty" id="notes-empty" hidden>{t(lang, 'notes_empty')}</p>
+    </div>
   </section>
-  <section class="wrap section">
-    {notes.length > 0 ? <NoteList notes={notes} lang={lang} /> : <p class="empty">{c.empty}</p>}
-  </section>
+
+  <script is:inline>
+    (() => {
+      const search = document.getElementById('notes-search');
+      const form = document.getElementById('notes-search-form');
+      const grid = document.getElementById('notes-grid');
+      const countEl = document.getElementById('notes-count');
+      const emptyEl = document.getElementById('notes-empty');
+      if (!search || !grid || !countEl) return;
+
+      const cards = [...grid.querySelectorAll('.note-card')];
+      const tagButtons = [...document.querySelectorAll('[data-tag]')];
+      const allTemplate = countEl.dataset.all || '共 {n} 篇笔记';
+      const filteredTemplate = countEl.dataset.filtered || '{n} 条结果';
+      const params = new URLSearchParams(window.location.search);
+
+      let query = params.get('q') || '';
+      let activeTag = params.get('tag') || 'all';
+
+      search.value = query;
+
+      const apply = () => {
+        const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const text = (card.dataset.search || '').toLowerCase();
+          const cardTags = (card.dataset.tags || '')
+            .split('|')
+            .filter(Boolean)
+            .map((tag) => tag.toLowerCase());
+          const matchesQuery = terms.every((term) => text.includes(term));
+          const matchesTag =
+            activeTag === 'all' || cardTags.includes(activeTag.toLowerCase());
+          const show = matchesQuery && matchesTag;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+
+        tagButtons.forEach((button) => {
+          const isActive =
+            (button.dataset.tag || 'all').toLowerCase() === activeTag.toLowerCase();
+          button.classList.toggle('is-active', isActive);
+          button.setAttribute('aria-pressed', String(isActive));
+        });
+
+        const filtering = query.trim().length > 0 || activeTag !== 'all';
+        const template = filtering ? filteredTemplate : allTemplate;
+        countEl.textContent = template.replace('{n}', String(filtering ? visible : cards.length));
+        emptyEl.hidden = visible !== 0;
+
+        const next = new URLSearchParams();
+        if (query.trim()) next.set('q', query.trim());
+        if (activeTag !== 'all') next.set('tag', activeTag);
+        const searchString = next.toString();
+        window.history.replaceState(
+          null,
+          '',
+          searchString ? `${window.location.pathname}?${searchString}` : window.location.pathname
+        );
+      };
+
+      let timer;
+      search.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          query = search.value;
+          apply();
+        }, 100);
+      });
+
+      tagButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          activeTag = button.dataset.tag || 'all';
+          apply();
+        });
+      });
+
+      if (form) {
+        form.addEventListener('submit', (event) => event.preventDefault());
+      }
+
+      document.addEventListener('keydown', (event) => {
+        const target = event.target;
+        const typing =
+          /INPUT|TEXTAREA|SELECT/.test(target.tagName || '') || target.isContentEditable;
+        if (
+          event.key === '/' &&
+          !typing &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          search.focus();
+          search.select();
+        }
+      });
+
+      apply();
+    })();
+  </script>
 </BaseLayout>
