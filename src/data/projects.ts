@@ -3,6 +3,7 @@ import type { Lang } from '../i18n/ui';
 export interface Project {
   name: string;
   url: string;
+  page?: string;
   tagline: Record<Lang, string>;
   note: Record<Lang, string>;
   stack: string[];
@@ -13,6 +14,7 @@ export const projects: Project[] = [
   {
     name: 'OpenContinue',
     url: 'https://github.com/aletheics/opencontinue',
+    page: 'opencontinue',
     tagline: {
       zh: '开源终端 coding agent，会话可持久、工具可扩展、检查可入库。',
       en: 'An open-source terminal coding agent with durable sessions, extensible tools, and source-controlled checks.',

@@ -1,0 +1,156 @@
+---
+import '../styles/product.css';
+import { pathFor } from '../i18n/routes';
+import { otherLang, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+
+const other = otherLang(lang);
+const altHref = pathFor(other, 'opencontinue');
+const site = Astro.site ?? new URL('https://aletheics.github.io');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/opencontinue/og.png', site).href;
+const zhHref = new URL(lang === 'zh' ? Astro.url.pathname : altHref, site).href;
+const enHref = new URL(lang === 'en' ? Astro.url.pathname : altHref, site).href;
+const repo = 'https://github.com/aletheics/opencontinue';
+
+const nav = {
+  zh: { home: 'Aletheic', install: '安装', other: 'EN' },
+  en: { home: 'Aletheic', install: 'Install', other: '中文' },
+}[lang];
+---
+
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="color-scheme" content="dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang="zh-CN" href={zhHref} />
+    <link rel="alternate" hreflang="en" href={enHref} />
+    <link rel="alternate" hreflang="x-default" href={zhHref} />
+    <meta name="theme-color" content="#08070b" />
+    <meta property="og:site_name" content="OpenContinue" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="oc-skip" href="#main">跳到正文</a>
+    <header class="oc-nav">
+      <div class="oc-wrap oc-nav-inner">
+        <a class="oc-brand" href={pathFor(lang, 'opencontinue')}>
+          <span class="oc-brand-mark" aria-hidden="true">◈</span>
+          OpenContinue
+        </a>
+        <nav class="oc-nav-links" aria-label="OpenContinue">
+          <a href={pathFor(lang)}>{nav.home}</a>
+          <a href={repo} target="_blank" rel="noreferrer">GitHub</a>
+          <a
+            class="oc-lang"
+            href={altHref}
+            hreflang={lang === 'zh' ? 'en' : 'zh-CN'}
+            lang={lang === 'zh' ? 'en' : 'zh-CN'}
+          >
+            {nav.other}
+          </a>
+          <a class="oc-nav-cta" href="#install">{nav.install}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="oc-footer">
+      <div class="oc-wrap oc-footer-inner">
+        <span>OpenContinue · Apache-2.0</span>
+        <div class="oc-footer-links">
+          <a href={pathFor(lang)}>Aletheic</a>
+          <a href={repo} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={`${repo}/blob/main/BLUEPRINT.md`} target="_blank" rel="noreferrer">Blueprint</a>
+          <a href={`${repo}/blob/main/LICENSE`} target="_blank" rel="noreferrer">License</a>
+        </div>
+      </div>
+    </footer>
+    <script is:inline>
+      (() => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const items = Array.from(document.querySelectorAll('.reveal'));
+        const showAll = () => items.forEach((item) => item.classList.add('is-visible'));
+
+        if (reduce || typeof IntersectionObserver === 'undefined') {
+          showAll();
+        } else {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { rootMargin: '0px 0px -10% 0px' }
+          );
+          items.forEach((item) => observer.observe(item));
+          window.setTimeout(showAll, 2600);
+        }
+
+        const copyText = async (text) => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+          const area = document.createElement('textarea');
+          area.value = text;
+          area.setAttribute('readonly', '');
+          area.style.position = 'fixed';
+          area.style.opacity = '0';
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          area.remove();
+        };
+
+        document.querySelectorAll('[data-copy-target]').forEach((button) => {
+          button.addEventListener('click', async () => {
+            const target = document.querySelector(button.getAttribute('data-copy-target'));
+            if (!target) return;
+            const original = button.textContent;
+            try {
+              await copyText(target.textContent.trim());
+              button.textContent = button.dataset.copied || 'Copied';
+            } catch {
+              button.textContent = button.dataset.failed || 'Copy failed';
+            }
+            window.setTimeout(() => {
+              button.textContent = original;
+            }, 1600);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

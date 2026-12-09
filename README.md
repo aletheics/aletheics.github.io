@@ -27,6 +27,12 @@ npm run preview  # 预览构建结果
 - 页面文案：`src/views/` 下每个页面顶部的 `copy` 对象。
 - 导航等零散文案：`src/i18n/ui.ts`。
 
+## OpenContinue 产品页
+
+`/opencontinue/` 和 `/en/opencontinue/` 是独立的产品落地页，使用 `src/layouts/ProductLayout.astro`、`src/views/OpenContinueView.astro` 和 `src/styles/product.css`。项目列表通过 `src/data/projects.ts` 里的 `page` 字段链接到该页。
+
+品牌图来自 OpenContinue 仓库的 `image/github-readme.png`，已压缩为 `public/opencontinue/banner-800.webp` 和 `banner-1600.webp`。
+
 仓库里附带了两篇示例笔记，发布前可以改写或删除。
 
 ## 部署

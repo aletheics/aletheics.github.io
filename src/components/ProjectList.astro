@@ -1,5 +1,6 @@
 ---
 import { projects } from '../data/projects';
+import { pathFor } from '../i18n/routes';
 import type { Lang } from '../i18n/ui';
 
 interface Props {
@@ -13,19 +14,28 @@ const list = projects.slice(0, limit ?? projects.length);
 ---
 
 <div class="entry-list">
-  {list.map((project, index) => (
-    <a class="entry entry--project" href={project.url} target="_blank" rel="noreferrer">
-      <span class="entry-index">{String(index + 1).padStart(2, '0')}</span>
-      <span class="entry-main">
-        <span class="entry-title">{project.name}</span>
-        {detailed ? (
-          <span class="entry-desc">{project.note[lang]}</span>
-        ) : (
-          <span class="entry-desc">{project.tagline[lang]}</span>
-        )}
-        <span class="entry-meta">{project.stack.join(' · ')} · {project.license}</span>
-      </span>
-      <span class="entry-arrow" aria-hidden="true">↗</span>
-    </a>
-  ))}
+  {list.map((project, index) => {
+    const href = project.page ? pathFor(lang, project.page) : project.url;
+    const external = !project.page;
+    return (
+      <a
+        class="entry entry--project"
+        href={href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noreferrer' : undefined}
+      >
+        <span class="entry-index">{String(index + 1).padStart(2, '0')}</span>
+        <span class="entry-main">
+          <span class="entry-title">{project.name}</span>
+          {detailed ? (
+            <span class="entry-desc">{project.note[lang]}</span>
+          ) : (
+            <span class="entry-desc">{project.tagline[lang]}</span>
+          )}
+          <span class="entry-meta">{project.stack.join(' · ')} · {project.license}</span>
+        </span>
+        <span class="entry-arrow" aria-hidden="true">{external ? '↗' : '→'}</span>
+      </a>
+    );
+  })}
 </div>

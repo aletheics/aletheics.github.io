@@ -1,0 +1,463 @@
+---
+import ProductLayout from '../layouts/ProductLayout.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  zh: {
+    metaTitle: 'OpenContinue — 终端里的编程 agent',
+    metaDescription:
+      '开源终端编程 agent。持久会话、可追溯的工具调用、随仓库版本化的检查，支持 30+ 模型提供商。',
+    badge: '开源 · Apache-2.0',
+    h1: ['终端里的编程 agent，', '接着上次继续。'],
+    lede: '持久会话、可追溯的工具调用、随仓库版本化的检查。关掉终端，工作不会断。',
+    ctaPrimary: '在 GitHub 查看',
+    ctaSecondary: '安装',
+    meta: ['Node.js 22+', 'TypeScript', '30+ 提供商', 'Apache-2.0'],
+    termLabel: 'OpenContinue 会话示意',
+    termCaption: '会话示意，实际界面以 TUI 为准。',
+    providersLabel: '兼容 30+ 提供商',
+    featuresEyebrow: '为什么是 OpenContinue',
+    featuresTitle: '为真实工程做的三个决定',
+    featuresIntro:
+      '重点不在把聊天搬进终端。一次工程工作应该能跨会话、跨工具、跨仓库地继续。',
+    f1: {
+      eyebrow: '01 · 持久会话',
+      title: '关掉终端，会话还在。',
+      body: '每次运行都记录在项目的 .opencontinue/sessions 里。中断的运行会在下次启动时标记；想继续，用 /resume；想从某个检查点分叉，用 /rewind。',
+      bullets: [
+        '会话写入本地 SQLite（WAL）',
+        '会话跟着项目目录走，不依赖编辑器',
+        '/resume 切换会话，/rewind 从检查点分叉',
+      ],
+    },
+    f2: {
+      eyebrow: '02 · 可追溯',
+      title: '每一步都有证据。',
+      body: 'read、write、edit、glob、grep、bash、todo 七类工具。长命令可以放到后台，输出流式返回。每次运行结束，都会留下变更文件和命令记录。',
+      bullets: [
+        '› 提问，↳ 调用工具，输出留在终端回滚区',
+        'Ctrl+B 后台运行开发服务器和长构建',
+        '运行结束生成变更证据与检查点通知',
+      ],
+    },
+    f3: {
+      eyebrow: '03 · 检查入库',
+      title: '检查跟代码一起版本化。',
+      body: 'opencontinue check 会在独立的 git worktree 里运行 agent。补丁非空即失败，补丁为空即通过。配合 actions/check，可以直接放进 pull request。',
+      bullets: [
+        'opencontinue check --base main',
+        '--format json --patch，方便接入 CI',
+        'actions/check 在 PR 上自动运行',
+      ],
+    },
+    modesEyebrow: '执行模式',
+    modesTitle: '三种模式，Shift+Tab 切换。',
+    modesText: '选择会保存到全局配置，下一次启动继续生效。',
+    modes: [
+      { name: 'Confirm', key: '默认', desc: '读操作直接执行，write 和 bash 前询问。' },
+      { name: 'Plan', key: '只读', desc: '分析代码和仓库，不写文件，不运行命令。' },
+      { name: 'Auto', key: '--auto', desc: '受保护工具不再逐项确认，适合成批任务。' },
+    ],
+    providersEyebrow: '模型提供商',
+    providersTitle: '不锁定任何模型。',
+    providersText:
+      '首次启动时在 TUI 里选择提供商和模型。密钥按提供商保存在 ~/.opencontinue/auth.json，权限为 0600。也支持用环境变量在 CI 和容器里运行。',
+    installEyebrow: '开始使用',
+    installTitle: '五分钟装好。',
+    installText:
+      '需要 Node.js 22+。首次启动时选择提供商并填入密钥，配置会保存到 ~/.opencontinue。',
+    installNote: 'opencontinue 是主命令，onc 是短别名。',
+    copy: '复制',
+    copied: '已复制',
+    copyFailed: '复制失败',
+    openEyebrow: '开源',
+    openTitle: '开放，可检查。',
+    openText:
+      'Apache-2.0 许可。方向写在 BLUEPRINT.md，贡献规则写在 AGENTS.md，架构决策留在 docs 里。没有黑盒。',
+    ctaEyebrow: 'Work continues',
+    ctaTitle: '让工作继续。',
+    ctaText: '会话不因为关掉终端而结束，判断也不会。',
+    ctaFinalPrimary: '在 GitHub 查看',
+    ctaFinalSecondary: '读 README',
+  },
+  en: {
+    metaTitle: 'OpenContinue — A terminal coding agent',
+    metaDescription:
+      'An open-source terminal coding agent with durable sessions, traceable tools, and checks versioned with your repository. 30+ providers.',
+    badge: 'Open source · Apache-2.0',
+    h1: ['A terminal coding agent', 'that picks up where', 'you left off.'],
+    lede: 'Durable sessions, traceable tool calls, and checks versioned with your repository. Close the terminal. The work continues.',
+    ctaPrimary: 'View on GitHub',
+    ctaSecondary: 'Install',
+    meta: ['Node.js 22+', 'TypeScript', '30+ providers', 'Apache-2.0'],
+    termLabel: 'Illustrative OpenContinue session',
+    termCaption: 'Illustrative session. The actual interface is the TUI.',
+    providersLabel: 'Works with 30+ providers',
+    featuresEyebrow: 'Why OpenContinue',
+    featuresTitle: 'Three decisions built for real projects',
+    featuresIntro:
+      'The point is not to put a chat box in your terminal. One piece of engineering work should continue across sessions, tools, and repositories.',
+    f1: {
+      eyebrow: '01 · Durable sessions',
+      title: 'Close the terminal. The session stays.',
+      body: 'Every run is recorded in the project’s .opencontinue/sessions. Interrupted runs are marked on the next start. Use /resume to continue, or /rewind to fork from a checkpoint.',
+      bullets: [
+        'Sessions stored in local SQLite (WAL)',
+        'Sessions live with the project, not an editor',
+        '/resume to switch, /rewind to fork from a checkpoint',
+      ],
+    },
+    f2: {
+      eyebrow: '02 · Traceable',
+      title: 'Every step leaves evidence.',
+      body: 'Seven tools: read, write, edit, glob, grep, bash, and todo. Long commands run in the background with streamed output. Each run ends with changed files and command evidence.',
+      bullets: [
+        '› to ask, ↳ to call a tool, output in scrollback',
+        'Ctrl+B for dev servers and long builds',
+        'Changed-file evidence and a checkpoint at the end',
+      ],
+    },
+    f3: {
+      eyebrow: '03 · Checks in the repo',
+      title: 'Checks live with the repository.',
+      body: 'opencontinue check runs agents in isolated git worktrees. A non-empty patch fails; an empty patch passes. Pair it with actions/check on pull requests.',
+      bullets: [
+        'opencontinue check --base main',
+        '--format json --patch for CI',
+        'actions/check runs on every pull request',
+      ],
+    },
+    modesEyebrow: 'Execution modes',
+    modesTitle: 'Three modes. Shift+Tab to cycle.',
+    modesText: 'Your choice is saved to the global config and survives restarts.',
+    modes: [
+      { name: 'Confirm', key: 'default', desc: 'Reads run directly. write and bash ask first.' },
+      { name: 'Plan', key: 'read-only', desc: 'Reads and analyzes. Never writes or runs commands.' },
+      { name: 'Auto', key: '--auto', desc: 'Protected tools run without per-action prompts.' },
+    ],
+    providersEyebrow: 'Providers',
+    providersTitle: 'No provider lock-in.',
+    providersText:
+      'Pick a provider and model in the TUI on first launch. Keys are stored per provider in ~/.opencontinue/auth.json with mode 0600. Environment variables are supported for CI and containers.',
+    installEyebrow: 'Get started',
+    installTitle: 'Installed in five minutes.',
+    installText:
+      'Requires Node.js 22+. On first launch, pick a provider and enter a key. Configuration is saved under ~/.opencontinue.',
+    installNote: 'opencontinue is the primary command. onc is the short alias.',
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Copy failed',
+    openEyebrow: 'Open source',
+    openTitle: 'Open, and inspectable.',
+    openText:
+      'Apache-2.0. Direction lives in BLUEPRINT.md, contribution rules in AGENTS.md, and architecture decisions in docs. No black box.',
+    ctaEyebrow: 'Work continues',
+    ctaTitle: 'Let the work continue.',
+    ctaText: 'A session should not end because a terminal closed. Neither should the judgment behind it.',
+    ctaFinalPrimary: 'View on GitHub',
+    ctaFinalSecondary: 'Read the README',
+  },
+} as const;
+
+const c = copy[lang];
+const repo = 'https://github.com/aletheics/opencontinue';
+const install = `git clone ${repo}.git
+cd opencontinue
+npm install
+npm run link
+opencontinue`;
+
+const stripProviders = [
+  'OpenAI',
+  'Anthropic',
+  'DeepSeek',
+  'Kimi',
+  'OpenRouter',
+  'Qwen',
+  'Gemini',
+  'Ollama',
+  'LM Studio',
+];
+
+const allProviders = [
+  'OpenAI',
+  'Anthropic',
+  'DeepSeek',
+  'Kimi',
+  'OpenRouter',
+  'Groq',
+  'Mistral',
+  'xAI',
+  'Qwen',
+  'GLM',
+  'Gemini',
+  'Ollama',
+  'LM Studio',
+  'vLLM',
+  'Custom',
+  'Echo',
+];
+---
+
+<ProductLayout lang={lang} title={c.metaTitle} description={c.metaDescription}>
+  <section class="oc-hero">
+    <div class="oc-wrap">
+      <div class="oc-hero-copy reveal">
+        <p class="oc-badge"><span class="dot"></span>{c.badge}</p>
+        <h1 class="oc-h1">
+          {c.h1.map((line, index) => (
+            <span class={index === c.h1.length - 1 ? 'oc-h1-line grad' : 'oc-h1-line'}>{line}</span>
+          ))}
+        </h1>
+        <p class="oc-lede">{c.lede}</p>
+        <div class="oc-actions">
+          <a class="oc-btn oc-btn--primary" href={repo} target="_blank" rel="noreferrer">
+            {c.ctaPrimary}
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="oc-btn oc-btn--ghost" href="#install">{c.ctaSecondary}</a>
+        </div>
+        <ul class="oc-meta">
+          {c.meta.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <div class="oc-hero-visual reveal">
+        <div class="oc-terminal" role="img" aria-label={c.termLabel}>
+          <div class="oc-term-bar">
+            <span class="oc-dot"></span>
+            <span class="oc-dot"></span>
+            <span class="oc-dot"></span>
+            <span class="oc-term-title">◈ OpenContinue · acme-api</span>
+            <span class="oc-term-status">main · ◈ Confirm</span>
+          </div>
+          <div class="oc-term-body">
+            <div class="oc-term-gap"></div>
+            <div class="oc-term-line"><span class="oc-prompt">›</span> fix the failing checkout tests and explain the change</div>
+            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">read</span>   <span class="oc-path">src/checkout/payment.ts</span></div>
+            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">grep</span>   <span class="oc-path">"retry" --glob "src/**/*.ts"</span></div>
+            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">edit</span>   <span class="oc-path">src/checkout/payment.ts</span> <span class="oc-dim">+18 −6</span></div>
+            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">bash</span>   <span class="oc-path">npm test -- checkout</span></div>
+            <div class="oc-term-line">  <span class="oc-ok">✓ 12 tests passed</span></div>
+            <div class="oc-term-gap"></div>
+            <div class="oc-term-line"><span class="oc-ok">✓ run complete</span> <span class="oc-dim">· 3 files changed</span></div>
+            <div class="oc-term-line"><span class="oc-check">◆ Checkpoint saved</span></div>
+          </div>
+        </div>
+        <p class="oc-term-caption">{c.termCaption}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-strip reveal">
+    <p class="oc-strip-label">{c.providersLabel}</p>
+    <div class="oc-chips">
+      {stripProviders.map((provider) => <span class="oc-chip">{provider}</span>)}
+      <span class="oc-chip oc-chip--more">+ more</span>
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section">
+    <div class="oc-section-head reveal">
+      <p class="oc-eyebrow">{c.featuresEyebrow}</p>
+      <h2 class="oc-h2">{c.featuresTitle}</h2>
+      <p class="oc-section-p">{c.featuresIntro}</p>
+    </div>
+
+    <div class="oc-feature reveal">
+      <div class="oc-feature-copy">
+        <p class="oc-eyebrow">{c.f1.eyebrow}</p>
+        <h2 class="oc-h2">{c.f1.title}</h2>
+        <p>{c.f1.body}</p>
+        <ul class="oc-list">
+          {c.f1.bullets.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="oc-feature-visual">
+        <div class="oc-panel">
+          <div class="oc-panel-head">
+            <span>◈ Sessions</span>
+            <span class="oc-live">● live</span>
+          </div>
+          <div class="oc-session-list">
+            <div class="oc-session">
+              <span class="oc-status-dot"></span>
+              <span class="time">12:04</span>
+              <span>checkout retry fix</span>
+              <span class="mode">main · Confirm</span>
+            </div>
+            <div class="oc-session">
+              <span class="oc-status-dot"></span>
+              <span class="time">11:32</span>
+              <span>pagination tests</span>
+              <span class="mode">main · Plan</span>
+            </div>
+            <div class="oc-session">
+              <span class="oc-status-dot warn"></span>
+              <span class="time">10:58</span>
+              <span>interrupted run</span>
+              <span class="mode">main · Auto</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oc-feature oc-feature--flip reveal">
+      <div class="oc-feature-copy">
+        <p class="oc-eyebrow">{c.f2.eyebrow}</p>
+        <h2 class="oc-h2">{c.f2.title}</h2>
+        <p>{c.f2.body}</p>
+        <ul class="oc-list">
+          {c.f2.bullets.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="oc-feature-visual">
+        <div class="oc-panel">
+          <div class="oc-panel-head">
+            <span>↳ trace</span>
+            <span>3 tools · 2 files</span>
+          </div>
+          <div class="oc-trace">
+            <div><span class="oc-prompt">›</span> refactor the retry helper</div>
+            <div><span class="oc-arrow">↳</span> <span class="oc-tool">read</span>  src/http/retry.ts</div>
+            <div><span class="oc-arrow">↳</span> <span class="oc-tool">grep</span>  "retryDelay"</div>
+            <div><span class="oc-arrow">↳</span> <span class="oc-tool">edit</span>  src/http/retry.ts <span class="oc-dim">+24 −9</span></div>
+            <div><span class="oc-arrow">↳</span> <span class="oc-tool">bash</span>  npm run typecheck</div>
+            <div>  <span class="oc-ok">✓ 0 errors</span></div>
+            <div class="oc-term-gap"></div>
+            <div><span class="oc-check">◆ 2 files changed · checkpoint saved</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="oc-feature reveal">
+      <div class="oc-feature-copy">
+        <p class="oc-eyebrow">{c.f3.eyebrow}</p>
+        <h2 class="oc-h2">{c.f3.title}</h2>
+        <p>{c.f3.body}</p>
+        <ul class="oc-list">
+          {c.f3.bullets.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="oc-feature-visual">
+        <div class="oc-checkbox">
+          <div class="oc-code-head">
+            <span>opencontinue check</span>
+            <span>main</span>
+          </div>
+          <pre><span class="oc-dim">$</span> opencontinue check --base main
+<span class="oc-dim">◇</span> 3 checks · isolated worktrees
+<span class="oc-arrow">↳</span> read  src/checkout/payment.ts
+<span class="oc-arrow">↳</span> bash  npm test -- checkout
+<span class="oc-ok">✓ patch empty</span>
+<span class="oc-check">PASS</span>  3/3 · 12.4s</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section">
+    <div class="oc-section-head reveal">
+      <p class="oc-eyebrow">{c.modesEyebrow}</p>
+      <h2 class="oc-h2">{c.modesTitle}</h2>
+      <p class="oc-section-p">{c.modesText}</p>
+    </div>
+    <div class="oc-modes reveal">
+      {c.modes.map((mode) => (
+        <div class="oc-mode">
+          <h3>{mode.name}<span class="key">{mode.key}</span></h3>
+          <p>{mode.desc}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section oc-providers">
+    <div class="reveal">
+      <p class="oc-eyebrow">{c.providersEyebrow}</p>
+      <h2 class="oc-h2">{c.providersTitle}</h2>
+      <p class="oc-section-p">{c.providersText}</p>
+    </div>
+    <div class="oc-chips reveal">
+      {allProviders.map((provider) => <span class="oc-chip">{provider}</span>)}
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section oc-install" id="install">
+    <div class="reveal">
+      <p class="oc-eyebrow">{c.installEyebrow}</p>
+      <h2 class="oc-h2">{c.installTitle}</h2>
+      <p class="oc-section-p">{c.installText}</p>
+      <p class="oc-install-note">{c.installNote}</p>
+    </div>
+    <div class="reveal">
+      <div class="oc-code">
+        <div class="oc-code-head">
+          <span>terminal</span>
+          <button
+            class="oc-copy"
+            type="button"
+            data-copy-target="#install-code"
+            data-copied={c.copied}
+            data-failed={c.copyFailed}
+          >
+            {c.copy}
+          </button>
+        </div>
+        <pre id="install-code"><code>{install}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section">
+    <div class="oc-section-head reveal">
+      <p class="oc-eyebrow">{c.openEyebrow}</p>
+      <h2 class="oc-h2">{c.openTitle}</h2>
+      <p class="oc-section-p">{c.openText}</p>
+      <div class="oc-links">
+        <a class="oc-link" href={repo} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="oc-link" href={`${repo}/blob/main/BLUEPRINT.md`} target="_blank" rel="noreferrer">BLUEPRINT <span aria-hidden="true">↗</span></a>
+        <a class="oc-link" href={`${repo}/blob/main/AGENTS.md`} target="_blank" rel="noreferrer">AGENTS <span aria-hidden="true">↗</span></a>
+        <a class="oc-link" href={`${repo}/tree/main/docs`} target="_blank" rel="noreferrer">Docs <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="oc-wrap oc-section">
+    <div class="oc-cta reveal">
+      <div class="oc-cta-media" aria-hidden="true">
+        <img
+          src="/opencontinue/banner-1600.webp"
+          srcset="/opencontinue/banner-800.webp 800w, /opencontinue/banner-1600.webp 1600w"
+          sizes="(max-width: 1160px) 100vw, 1160px"
+          alt=""
+          width="1600"
+          height="554"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="oc-cta-inner">
+        <div>
+          <p class="oc-eyebrow">{c.ctaEyebrow}</p>
+          <h2 class="oc-h2">{c.ctaTitle}</h2>
+          <p>{c.ctaText}</p>
+        </div>
+        <div class="oc-actions">
+          <a class="oc-btn oc-btn--primary" href={repo} target="_blank" rel="noreferrer">{c.ctaFinalPrimary}</a>
+          <a class="oc-btn oc-btn--ghost" href={`${repo}#readme`} target="_blank" rel="noreferrer">{c.ctaFinalSecondary}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</ProductLayout>
