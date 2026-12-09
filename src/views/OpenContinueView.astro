@@ -14,11 +14,10 @@ const copy = {
     metaDescription:
       '开源终端编程 agent。持久会话、可追溯的工具调用、随仓库版本化的检查，支持 30+ 模型提供商。',
     badge: '开源 · Apache-2.0',
-    h1: ['终端里的编程 agent，', '接着上次继续。'],
-    lede: '持久会话、可追溯的工具调用、随仓库版本化的检查。关掉终端，工作不会断。',
+    lede: '终端里的编程 agent，接着上次继续。持久会话、可追溯的工具调用、随仓库版本化的检查，让工作不因为关掉终端而中断。',
     ctaPrimary: '在 GitHub 查看',
-    ctaSecondary: '安装',
-    meta: ['Node.js 22+', 'TypeScript', '30+ 提供商', 'Apache-2.0'],
+    ctaSecondary: '安装 OpenContinue',
+    helper: '需要 Node.js 22+ · TypeScript · Apache-2.0',
     termLabel: 'OpenContinue 会话示意',
     termCaption: '会话示意，实际界面以 TUI 为准。',
     providersLabel: '兼容 30+ 提供商',
@@ -91,11 +90,10 @@ const copy = {
     metaDescription:
       'An open-source terminal coding agent with durable sessions, traceable tools, and checks versioned with your repository. 30+ providers.',
     badge: 'Open source · Apache-2.0',
-    h1: ['A terminal coding agent', 'that picks up where', 'you left off.'],
-    lede: 'Durable sessions, traceable tool calls, and checks versioned with your repository. Close the terminal. The work continues.',
+    lede: 'A terminal coding agent that picks up where you left off. Durable sessions, traceable tool calls, and checks versioned with your repository.',
     ctaPrimary: 'View on GitHub',
-    ctaSecondary: 'Install',
-    meta: ['Node.js 22+', 'TypeScript', '30+ providers', 'Apache-2.0'],
+    ctaSecondary: 'Install OpenContinue',
+    helper: 'Requires Node.js 22+ · TypeScript · Apache-2.0',
     termLabel: 'Illustrative OpenContinue session',
     termCaption: 'Illustrative session. The actual interface is the TUI.',
     providersLabel: 'Works with 30+ providers',
@@ -207,49 +205,67 @@ const allProviders = [
 
 <ProductLayout lang={lang} title={c.metaTitle} description={c.metaDescription}>
   <section class="oc-hero">
-    <div class="oc-wrap">
+    <div class="oc-wrap oc-hero-grid">
       <div class="oc-hero-copy reveal">
-        <p class="oc-badge"><span class="dot"></span>{c.badge}</p>
-        <h1 class="oc-h1">
-          {c.h1.map((line, index) => (
-            <span class={index === c.h1.length - 1 ? 'oc-h1-line grad' : 'oc-h1-line'}>{line}</span>
-          ))}
-        </h1>
+        <p class="oc-hero-label">{c.badge}</p>
+        <h1 class="oc-h1">OpenContinue</h1>
         <p class="oc-lede">{c.lede}</p>
-        <div class="oc-actions">
+        <div class="oc-hero-actions">
           <a class="oc-btn oc-btn--primary" href={repo} target="_blank" rel="noreferrer">
-            {c.ctaPrimary}
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
             </svg>
+            {c.ctaPrimary}
           </a>
-          <a class="oc-btn oc-btn--ghost" href="#install">{c.ctaSecondary}</a>
+          <a class="oc-btn oc-btn--secondary" href="#install">{c.ctaSecondary}</a>
         </div>
-        <ul class="oc-meta">
-          {c.meta.map((item) => <li>{item}</li>)}
-        </ul>
+        <p class="oc-hero-help">{c.helper}</p>
       </div>
 
       <div class="oc-hero-visual reveal">
-        <div class="oc-terminal" role="img" aria-label={c.termLabel}>
-          <div class="oc-term-bar">
-            <span class="oc-dot"></span>
-            <span class="oc-dot"></span>
-            <span class="oc-dot"></span>
-            <span class="oc-term-title">◈ OpenContinue · acme-api</span>
-            <span class="oc-term-status">main · ◈ Confirm</span>
+        <div class="oc-app" role="img" aria-label={c.termLabel}>
+          <div class="oc-app-bar">
+            <span class="oc-stop"></span>
+            <span class="oc-stop"></span>
+            <span class="oc-stop"></span>
+            <span class="oc-app-title">◈ OpenContinue</span>
+            <span class="oc-app-status">main · ◈ Confirm</span>
           </div>
-          <div class="oc-term-body">
-            <div class="oc-term-gap"></div>
-            <div class="oc-term-line"><span class="oc-prompt">›</span> fix the failing checkout tests and explain the change</div>
-            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">read</span>   <span class="oc-path">src/checkout/payment.ts</span></div>
-            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">grep</span>   <span class="oc-path">"retry" --glob "src/**/*.ts"</span></div>
-            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">edit</span>   <span class="oc-path">src/checkout/payment.ts</span> <span class="oc-dim">+18 −6</span></div>
-            <div class="oc-term-line"><span class="oc-arrow">↳</span> <span class="oc-tool">bash</span>   <span class="oc-path">npm test -- checkout</span></div>
-            <div class="oc-term-line">  <span class="oc-ok">✓ 12 tests passed</span></div>
-            <div class="oc-term-gap"></div>
-            <div class="oc-term-line"><span class="oc-ok">✓ run complete</span> <span class="oc-dim">· 3 files changed</span></div>
-            <div class="oc-term-line"><span class="oc-check">◆ Checkpoint saved</span></div>
+          <div class="oc-app-body">
+            <aside class="oc-side">
+              <div class="oc-side-brand">OpenContinue</div>
+              <div class="oc-side-item active">Sessions</div>
+              <div class="oc-side-item">Projects</div>
+              <div class="oc-side-item">Tools</div>
+              <div class="oc-side-label">Recent</div>
+              <div class="oc-side-session active">Fix checkout retry</div>
+              <div class="oc-side-session">Pagination tests</div>
+              <div class="oc-side-session">Interrupted run</div>
+            </aside>
+            <div class="oc-chat">
+              <div class="oc-chat-head"><strong>acme-api</strong> / Fix the failing checkout tests</div>
+              <div class="oc-user-bubble">Fix the failing checkout tests and explain the change.</div>
+              <div class="oc-chat-text">I'll trace the retry path, run the checkout tests, and summarize the change.</div>
+              <div class="oc-chat-text oc-chat-text--muted">Root cause: the retry key was generated per call instead of per checkout session. The second request was treated as a new charge.</div>
+              <div class="oc-tool-row">
+                <span class="oc-tool">Read</span>
+                <span class="oc-path">src/checkout/payment.ts</span>
+                <span class="oc-dim">3 files</span>
+              </div>
+              <div class="oc-tool-row">
+                <span class="oc-tool">Ran</span>
+                <span class="oc-path">npm test -- checkout</span>
+              </div>
+              <div class="oc-tool-row">
+                <span class="oc-tool">Edited</span>
+                <span class="oc-path">src/checkout/payment.ts</span>
+                <span class="oc-add">+18</span>
+                <span class="oc-del">−6</span>
+              </div>
+              <div class="oc-chat-result">✓ 12 tests passed · 3 files changed</div>
+              <div class="oc-composer">Describe a task or ask a question <span aria-hidden="true">↵</span></div>
+              <div class="oc-composer-meta"><span>◈ Confirm</span><span>Checkpoint saved</span></div>
+            </div>
           </div>
         </div>
         <p class="oc-term-caption">{c.termCaption}</p>
@@ -435,18 +451,6 @@ const allProviders = [
 
   <section class="oc-wrap oc-section">
     <div class="oc-cta reveal">
-      <div class="oc-cta-media" aria-hidden="true">
-        <img
-          src="/opencontinue/banner-1600.webp"
-          srcset="/opencontinue/banner-800.webp 800w, /opencontinue/banner-1600.webp 1600w"
-          sizes="(max-width: 1160px) 100vw, 1160px"
-          alt=""
-          width="1600"
-          height="554"
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
       <div class="oc-cta-inner">
         <div>
           <p class="oc-eyebrow">{c.ctaEyebrow}</p>
@@ -455,7 +459,7 @@ const allProviders = [
         </div>
         <div class="oc-actions">
           <a class="oc-btn oc-btn--primary" href={repo} target="_blank" rel="noreferrer">{c.ctaFinalPrimary}</a>
-          <a class="oc-btn oc-btn--ghost" href={`${repo}#readme`} target="_blank" rel="noreferrer">{c.ctaFinalSecondary}</a>
+          <a class="oc-btn oc-btn--secondary" href={`${repo}#readme`} target="_blank" rel="noreferrer">{c.ctaFinalSecondary}</a>
         </div>
       </div>
     </div>

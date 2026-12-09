@@ -31,7 +31,7 @@ npm run preview  # 预览构建结果
 
 `/opencontinue/` 和 `/en/opencontinue/` 是独立的产品落地页，使用 `src/layouts/ProductLayout.astro`、`src/views/OpenContinueView.astro` 和 `src/styles/product.css`。项目列表通过 `src/data/projects.ts` 里的 `page` 字段链接到该页。
 
-品牌图来自 OpenContinue 仓库的 `image/github-readme.png`，已压缩为 `public/opencontinue/banner-800.webp` 和 `banner-1600.webp`。
+配色参照 Claude Code 产品页：`#FAF9F5` 背景、`#141413` 主文字、`#5E5D59` 次级文字、`#E8E6DC`/`#D1CFC5` 边框、`#D97757`/`#C2452D` 橙色强调、`#1F6FE5` 蓝色强调。标题使用衬线字体，正文使用系统无衬线字体。
 
 仓库里附带了两篇示例笔记，发布前可以改写或删除。
 
